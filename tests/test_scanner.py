@@ -6,8 +6,6 @@ import sys
 from sbom4python.scanner import SBOMScanner
 
 
-
-
 def test_process_setup_py_preserves_dependencies_after_extra(tmp_path):
     setup_py = tmp_path / "setup.py"
     setup_py.write_text(
