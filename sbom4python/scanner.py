@@ -721,10 +721,27 @@ class SBOMScanner:
                 dependencies = []
                 with open(filename, "r") as setup_file:
                     content = setup_file.read()
+                    try:
+                        setup_ast = ast.parse(content, filename=filename)
+                        for node in ast.walk(setup_ast):
+                            if (
+                                isinstance(node, ast.keyword)
+                                and node.arg == "install_requires"
+                                and isinstance(node.value, (ast.List, ast.Tuple))
+                            ):
+                                dependencies = [
+                                    element.value
+                                    for element in node.value.elts
+                                    if isinstance(element, ast.Constant)
+                                    and isinstance(element.value, str)
+                                ]
+                                break
+                    except SyntaxError:
+                        pass
                     # Read the file into a stream and search for list if dependencies specified by install_requires
                     stream = content.replace("\n", "")
                     match = re.search(r"install_requires\s*=\s*\[([^\]]+)\]", stream)
-                    if match:
+                    if match and not dependencies:
                         dependency_list = match.group(1).strip()
                         dependencies = [
                             dep.strip().replace('"', "").replace("'", "")
