@@ -772,16 +772,18 @@ class SBOMScanner:
                             self.set_lifecycle("pre-build")
                             self.set_parent(filename)
                             for package in pylock_data["packages"]:
+                                requirement = package["name"]
                                 if "version" in package:
-                                    self._process_requirement_dependency(
-                                        f"{package['name']}=={package['version']}",
-                                        filename,
-                                    )
-                                    if "dependencies" in package:
-                                        for dependency in package["dependencies"]:
-                                            self._create_relationship(
-                                                dependency["name"], package["name"]
-                                            )
+                                    requirement = f"{requirement}=={package['version']}"
+                                self._process_requirement_dependency(
+                                    requirement,
+                                    filename,
+                                )
+                                if "dependencies" in package:
+                                    for dependency in package["dependencies"]:
+                                        self._create_relationship(
+                                            dependency["name"], package["name"]
+                                        )
 
     def process_uvlock_file(self, filename):
         # Process uv.lock file
