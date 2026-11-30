@@ -764,7 +764,10 @@ class SBOMScanner:
             # Check path exists and is a valid file
             if filePath.exists() and filePath.is_file():
                 with open(filename, "rb") as file:
-                    pylock_data = toml.load(file)
+                    if sys.version_info >= (3, 11):
+                        pylock_data = toml.load(file)
+                    else:
+                        pylock_data = toml.loads(file.read().decode("utf-8"))
                     if "lock-version" in pylock_data:
                         if self.debug:
                             print(pylock_data)
@@ -772,16 +775,18 @@ class SBOMScanner:
                             self.set_lifecycle("pre-build")
                             self.set_parent(filename)
                             for package in pylock_data["packages"]:
+                                requirement = package["name"]
                                 if "version" in package:
-                                    self._process_requirement_dependency(
-                                        f"{package['name']}=={package['version']}",
-                                        filename,
-                                    )
-                                    if "dependencies" in package:
-                                        for dependency in package["dependencies"]:
-                                            self._create_relationship(
-                                                dependency["name"], package["name"]
-                                            )
+                                    requirement = f"{requirement}=={package['version']}"
+                                self._process_requirement_dependency(
+                                    requirement,
+                                    filename,
+                                )
+                                if "dependencies" in package:
+                                    for dependency in package["dependencies"]:
+                                        self._create_relationship(
+                                            dependency["name"], package["name"]
+                                        )
 
     def process_uvlock_file(self, filename):
         # Process uv.lock file
