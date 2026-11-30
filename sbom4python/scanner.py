@@ -764,7 +764,10 @@ class SBOMScanner:
             # Check path exists and is a valid file
             if filePath.exists() and filePath.is_file():
                 with open(filename, "rb") as file:
-                    pylock_data = toml.load(file)
+                    if sys.version_info >= (3, 11):
+                        pylock_data = toml.load(file)
+                    else:
+                        pylock_data = toml.loads(file.read().decode("utf-8"))
                     if "lock-version" in pylock_data:
                         if self.debug:
                             print(pylock_data)
