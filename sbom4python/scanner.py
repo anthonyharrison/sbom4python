@@ -643,9 +643,9 @@ class SBOMScanner:
             # Check for pinned dependency
             component = element.split("==")
             if len(component) == 2:
-                # Package and version found
-                package = component[0]
-                version = component[1]
+                # Package and version found; extras and pip options are not part of either value.
+                package = component[0].split("[", 1)[0].strip()
+                version = component[1].strip().split()[0]
                 if self.debug:
                     print(f"Processing {package} version {version}")
             else:
