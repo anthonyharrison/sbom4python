@@ -69,14 +69,16 @@ class SBOMScanner:
         self.set_lifecycle(lifecycle)
         self.metadata = {}
         self.use_pip = use_pip
-        self.python_path = pathlib.Path(python_path).expanduser()
+        self.python_path = (
+            pathlib.Path(python_path).expanduser() if python_path else None
+        )
 
     def set_parent(self, module):
         self.parent = f"Python-{module}"
 
     def run_pip_cmd(self, params: Iterable[str]):
         cmd = ["pip"]
-        if self.python_path.exists():
+        if self.python_path is not None and self.python_path.exists():
             cmd.extend(("--python", str(self.python_path)))
 
         cmd.extend(params)
