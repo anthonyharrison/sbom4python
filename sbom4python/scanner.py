@@ -358,14 +358,17 @@ class SBOMScanner:
             return []
 
     def _extract_package_name(self, requirement_string):
-        for i, char in enumerate(requirement_string):
-            # Ignore optional dependencies
-            if "extra" in requirement_string:
-                return ""
-            # Paqckage names only contain alphanumeric characters and -_
-            if not char.isalnum() and char not in ["-", "_"]:
-                return requirement_string[:i]
-        return requirement_string
+        requirement, _, markers = requirement_string.partition(";")
+        # Ignore dependencies which only apply to an optional extra.
+        if "extra" in markers:
+            return ""
+
+        requirement = requirement.strip()
+        for i, char in enumerate(requirement):
+            # Package names only contain alphanumeric characters, dots, hyphens and underscores.
+            if not char.isalnum() and char not in [".", "-", "_"]:
+                return requirement[:i]
+        return requirement
 
     def _extract_package_names(self, requirements_list):
         return [self._extract_package_name(req) for req in requirements_list]
