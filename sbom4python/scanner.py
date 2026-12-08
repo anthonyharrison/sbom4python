@@ -727,14 +727,18 @@ class SBOMScanner:
                             if (
                                 isinstance(node, ast.keyword)
                                 and node.arg == "install_requires"
-                                and isinstance(node.value, (ast.List, ast.Tuple))
+                                and isinstance(
+                                    node.value, (ast.List, ast.Tuple)
+                                )
                             ):
-                                dependencies = [
-                                    element.value
-                                    for element in node.value.elts
-                                    if isinstance(element, ast.Constant)
-                                    and isinstance(element.value, str)
-                                ]
+                                dependencies = []
+                                for element in node.value.elts:
+                                    try:
+                                        value = ast.literal_eval(element)
+                                    except (SyntaxError, ValueError):
+                                        continue
+                                    if isinstance(value, str):
+                                        dependencies.append(value)
                                 break
                     except SyntaxError:
                         pass
