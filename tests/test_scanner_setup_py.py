@@ -30,6 +30,22 @@ def test_process_setup_py_preserves_dependencies_after_extra(tmp_path):
     ]
 
 
+def test_process_setup_py_ignores_extras_in_pinned_dependency(tmp_path):
+    setup_py = tmp_path / "setup.py"
+    setup_py.write_text(
+        "from setuptools import setup\n"
+        "setup(\n"
+        "    name='demo',\n"
+        "    install_requires=['requests[socks]==2.32.3'],\n"
+        ")\n"
+    )
+    scanner = SBOMScanner(False, python_path=sys.executable)
+
+    scanner.process_setup_py(str(setup_py))
+
+    assert sorted(scanner.get_packages()) == [("requests", "2.32.3")]
+
+
 def test_process_setup_py_ignores_dynamic_only_dependency_list(tmp_path):
     setup_py = tmp_path / "setup.py"
     setup_py.write_text(
