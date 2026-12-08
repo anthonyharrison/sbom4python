@@ -28,3 +28,20 @@ def test_process_setup_py_preserves_dependencies_after_extra(tmp_path):
         ("requests", None),
         ("typing_extensions", None),
     ]
+
+
+def test_process_setup_py_ignores_dynamic_only_dependency_list(tmp_path):
+    setup_py = tmp_path / "setup.py"
+    setup_py.write_text(
+        "import os\n"
+        "from setuptools import setup\n"
+        "setup(\n"
+        "    name='demo',\n"
+        "    install_requires=[os.environ['DEMO_DEP']],\n"
+        ")\n"
+    )
+    scanner = SBOMScanner(False, python_path=sys.executable)
+
+    scanner.process_setup_py(str(setup_py))
+
+    assert sorted(scanner.get_packages()) == []

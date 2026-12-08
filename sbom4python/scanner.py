@@ -719,6 +719,7 @@ class SBOMScanner:
             # Check path exists and is a valid file
             if filePath.exists() and filePath.is_file():
                 dependencies = []
+                install_requires_found = False
                 with open(filename, "r") as setup_file:
                     content = setup_file.read()
                     try:
@@ -731,6 +732,7 @@ class SBOMScanner:
                                     node.value, (ast.List, ast.Tuple)
                                 )
                             ):
+                                install_requires_found = True
                                 dependencies = []
                                 for element in node.value.elts:
                                     try:
@@ -745,7 +747,7 @@ class SBOMScanner:
                     # Read the file into a stream and search for list if dependencies specified by install_requires
                     stream = content.replace("\n", "")
                     match = re.search(r"install_requires\s*=\s*\[([^\]]+)\]", stream)
-                    if match and not dependencies:
+                    if match and not install_requires_found:
                         dependency_list = match.group(1).strip()
                         dependencies = [
                             dep.strip().replace('"', "").replace("'", "")
